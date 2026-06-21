@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>出租房费用分摊系统</title>
+<style>
+:root {
+  --primary: #2563eb; --primary-light: #dbeafe; --primary-hover: #1d4ed8;
+  --danger: #ef4444; --danger-light: #fef2f2; --success: #16a34a; --success-light: #f0fdf4;
+  --amber: #d97706; --amber-light: #fffbeb;
+  --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+  --gray-400: #9ca3af; --gray-500: #6b7280; --gray-600: #4b5563; --gray-700: #374151; --gray-800: #1f2937;
+  --radius: 8px; --radius-lg: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'Noto Sans SC',sans-serif;background:var(--gray-50);color:var(--gray-800);font-size:15px;line-height:1.6;min-height:100vh}
+input,select,textarea,button{font-family:inherit;font-size:inherit}
+header{background:#fff;border-bottom:1px solid var(--gray-200);padding:12px 16px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.header-inner{max-width:800px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;font-weight:600;white-space:nowrap}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+.tab-btn{padding:6px 14px;border:1px solid var(--gray-200);background:#fff;border-radius:20px;cursor:pointer;font-size:13px;color:var(--gray-600);transition:all .15s;white-space:nowrap}
+.tab-btn:hover{background:var(--gray-100)}
+.tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+main{max-width:800px;margin:0 auto;padding:16px}
+.tab-content{display:none}.tab-content.active{display:block}
+.card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-title{font-size:15px;font-weight:600;margin-bottom:16px;color:var(--gray-800)}
+.card-subtitle{font-size:13px;color:var(--gray-500);margin-bottom:12px}
+.form-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:12px}
+.form-group label{display:block;font-size:13px;color:var(--gray-600);margin-bottom:4px;font-weight:500}
+.form-group input,.form-group select{width:100%;padding:8px 12px;border:1px solid var(--gray-300);border-radius:var(--radius);font-size:14px;outline:none;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+input[type="number"]{-moz-appearance:textfield}input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 20px;border:none;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s}
+.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-hover)}
+.btn-success{background:var(--success);color:#fff}.btn-success:hover{background:#15803d}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#dc2626}
+.btn-outline{background:#fff;border:1px solid var(--gray-300);color:var(--gray-700)}.btn-outline:hover{background:var(--gray-50)}
+.btn-sm{padding:4px 12px;font-size:13px}.btn-xs{padding:2px 8px;font-size:12px;border-radius:4px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{background:var(--gray-50);padding:10px 12px;text-align:left;font-weight:500;color:var(--gray-600);border-bottom:2px solid var(--gray-200);white-space:nowrap}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+tbody tr:hover{background:var(--gray-50)}
+tr.empty td{text-align:center;color:var(--gray-400);padding:32px 12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500}
+.badge-blue{background:var(--primary-light);color:var(--primary)}
+.badge-green{background:var(--success-light);color:var(--success)}
+.badge-amber{background:var(--amber-light);color:var(--amber)}
+.badge-red{background:var(--danger-light);color:var(--danger)}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.result-item{padding:16px;border-radius:var(--radius);text-align:center}
+.result-item.blue{background:var(--primary-light)}.result-item.green{background:var(--success-light)}
+.result-item.amber{background:var(--amber-light)}.result-item.gray{background:var(--gray-100)}
+.result-item .label{font-size:13px;color:var(--gray-500);margin-bottom:4px}
+.result-item .value{font-size:22px;font-weight:600;color:var(--gray-800)}
+.result-item .sub{font-size:12px;color:var(--gray-400);margin-top:2px}
+.split-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.split-card{padding:16px;border:1px solid var(--gray-200);border-radius:var(--radius);text-align:center;background:#fff}
+.split-card .name{font-size:14px;font-weight:500;margin-bottom:4px}
+.split-card .ratio{font-size:12px;color:var(--gray-500);margin-bottom:8px}
+.split-card .amount{font-size:20px;font-weight:600;color:var(--primary)}
+.split-card .ratio-input{width:70px;text-align:center;padding:4px 6px;border:1px solid var(--gray-300);border-radius:4px;font-size:14px;font-weight:500}
+.split-card .ratio-label{font-size:13px;color:var(--gray-500);margin:0 2px}
+.detail-toggle{cursor:pointer;color:var(--primary);font-size:13px;user-select:none}.detail-toggle:hover{text-decoration:underline}
+.detail-content{display:none;margin-top:12px;padding:12px;background:var(--gray-50);border-radius:var(--radius);font-size:13px}
+.detail-content.open{display:block}
+.detail-row{display:flex;justify-content:space-between;padding:4px 0}
+.detail-row+.detail-row{border-top:1px dashed var(--gray-200)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--gray-400)}
+.empty-state .icon{font-size:40px;margin-bottom:12px}.empty-state p{font-size:14px}
+.toast{position:fixed;top:16px;right:16px;z-index:999;padding:12px 20px;border-radius:var(--radius);font-size:14px;box-shadow:var(--shadow-md);transform:translateX(120%);transition:transform .3s;max-width:360px}
+.toast.show{transform:translateX(0)}.toast.success{background:var(--success);color:#fff}.toast.error{background:var(--danger);color:#fff}.toast.info{background:var(--primary);color:#fff}
+.sub-tabs{display:flex;gap:4px;margin-bottom:16px}
+.sub-tab-btn{padding:6px 16px;border:1px solid var(--gray-200);background:#fff;border-radius:20px;cursor:pointer;font-size:13px;color:var(--gray-600);transition:all .15s}
+.sub-tab-btn:hover{background:var(--gray-100)}.sub-tab-btn.active{background:var(--gray-800);color:#fff;border-color:var(--gray-800)}
+.sub-tab-content{display:none}.sub-tab-content.active{display:block}
+.tier-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.tier-row label{font-size:13px;color:var(--gray-600);min-width:80px}
+.tier-row input{width:100px;padding:6px 8px;border:1px solid var(--gray-300);border-radius:4px;font-size:14px}
+.text-muted{color:var(--gray-500);font-size:13px}.text-center{text-align:center}.text-right{text-align:right}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}
+.flex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gap-4{gap:4px}.w-full{width:100%}.border-top{border-top:1px solid var(--gray-200);padding-top:12px;margin-top:12px}
+.reading-block+.reading-block{margin-top:24px;padding-top:20px;border-top:1px solid var(--gray-200)}
+.adjust-input{width:80px;text-align:center;padding:4px 6px;border:1px solid var(--gray-300);border-radius:4px;font-size:14px;font-weight:500}
+.final-amount{font-size:18px;font-weight:600;color:var(--primary);margin-top:4px}
+.baseline-card{background:var(--gray-50);border-radius:var(--radius);padding:12px;margin-bottom:12px;font-size:13px}
+.baseline-card .item{display:inline-block;margin-right:16px;color:var(--gray-600)}
+@media(max-width:640px){
+  header{padding:10px 12px}header h1{font-size:16px}
+  .card{padding:16px}.form-row{grid-template-columns:1fr 1fr}
+  .result-grid{grid-template-columns:repeat(2,1fr)}.split-grid{grid-template-columns:repeat(2,1fr)}
+  .tab-btn{font-size:12px;padding:5px 10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>🏠 出租房费用分摊</h1>
+    <nav id="tabNav">
+      <button class="tab-btn active" data-tab="settle">💰 结算</button>
+      <button class="tab-btn" data-tab="readings">📊 抄表</button>
+      <button class="tab-btn" data-tab="settings">⚙️ 设置</button>
+      <button class="tab-btn" data-tab="history">📋 历史</button>
+    </nav>
+  </div>
+</header>
+<main>
+
+<!-- ============ TAB: 结算 ============ -->
+<section id="tab-settle" class="tab-content active">
+  <div class="card">
+    <div class="card-title">结算参数</div>
+    <div id="baselineInfo" class="baseline-card" style="display:none;"></div>
+    <div id="initBaselineCard" style="display:none;">
+      <div class="card-title" style="font-size:14px;color:var(--amber);">📌 首次使用 — 设定初始基准</div>
+      <p class="card-subtitle">填入上次结算到哪天的各表读数，系统以此为起点往后算</p>
+      <div class="form-row">
+        <div class="form-group"><label>基准日期</label><input type="date" id="initBaselineDate"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>水表读数（吨）</label><input type="number" id="initBaselineWater" step="0.1" placeholder="如 1200"></div>
+        <div class="form-group"><label>峰电读数（度）</label><input type="number" id="initBaselinePowerPeak" step="0.1" placeholder="如 3500"></div>
+        <div class="form-group"><label>谷电读数（度）</label><input type="number" id="initBaselinePowerValley" step="0.1" placeholder="如 1500"></div>
+        <div class="form-group"><label>燃气读数（立方）</label><input type="number" id="initBaselineGas" step="0.1" placeholder="如 800"></div>
+      </div>
+      <div class="flex" style="gap:8px;">
+        <button class="btn btn-primary btn-sm" id="setInitBaselineBtn">✅ 设定基准</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>结算起始日期</label><input type="date" id="settleStart"></div>
+      <div class="form-group"><label>结算截止日期</label><input type="date" id="settleEnd"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>年累计用电（度）</label><input type="number" id="yearPower" step="0.1"></div>
+      <div class="form-group"><label>年累计用水（吨）</label><input type="number" id="yearWater" step="0.1"></div>
+      <div class="form-group"><label>年累计燃气（立方）</label><input type="number" id="yearGas" step="0.1"></div>
+    </div>
+  </div>
+  <div class="card" id="tenantsSplitCard">
+    <div class="card-title">分摊比例</div>
+    <p class="card-subtitle">每人手动调整百分比，合计需为100%</p>
+    <div class="flex gap-4 mb-8"><span class="badge badge-blue" id="ratioSumBadge">合计: 100%</span></div>
+    <div id="splitInputs" class="split-grid"></div>
+    <div class="border-top text-center mt-8">
+      <div class="flex" style="justify-content:center;gap:12px;">
+        <button class="btn btn-outline btn-sm" id="resetRatioBtn">🔄 重置为平均</button>
+        <button class="btn btn-primary" id="calcBtn">🧮 开始计算</button>
+      </div>
+    </div>
+  </div>
+  <div id="settleResult" style="display:none;">
+    <div class="card">
+      <div class="card-title">结算结果</div>
+      <div class="result-grid" id="resultSummary"></div>
+      <div class="detail-toggle" id="resultDetailToggle">📋 查看费用明细 ▾</div>
+      <div class="detail-content" id="resultDetailBody"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">每人分摊</div>
+      <div id="resultSplit" class="split-grid"></div>
+      <div class="border-top mt-12 text-center">
+        <button class="btn btn-success" id="confirmSettleBtn">✅ 确认存档</button>
+        <button class="btn btn-outline btn-sm" id="copyTextBtn" style="margin-left:8px;">📋 复制文本</button>
+      </div>
+    </div>
+    <div id="adjustToggle" style="font-size:12px;color:var(--gray-400);cursor:pointer;text-align:center;margin-top:-4px;margin-bottom:12px;" onclick="toggleAdjust()">📝 调整实收金额</div>
+    <div id="adjustPanel" style="display:none;text-align:left;margin-bottom:12px;padding:12px;background:var(--gray-50);border-radius:var(--radius);font-size:13px;"></div>
+  </div>
+</section>
+
+<!-- ============ TAB: 抄表 ============ -->
+<section id="tab-readings" class="tab-content">
+  <!-- 水费 -->
+  <div class="card reading-block">
+    <div class="card-title">💧 水费抄表</div>
+    <div class="form-row">
+      <div class="form-group"><label>抄表日期</label><input type="date" id="readingWaterDate"></div>
+      <div class="form-group"><label>水表读数（吨）</label><input type="number" id="readingWaterVal" step="0.1"></div>
+    </div>
+    <button class="btn btn-primary" id="saveWaterReadingBtn">💧 保存水费记录</button>
+    <div class="table-wrap mt-12"><table><thead><tr><th>日期</th><th>读数(吨)</th><th>操作</th></tr></thead><tbody id="waterReadingBody"></tbody></table></div>
+  </div>
+  <!-- 电费 -->
+  <div class="card reading-block">
+    <div class="card-title">⚡ 电费抄表</div>
+    <div class="form-row">
+      <div class="form-group"><label>抄表日期</label><input type="date" id="readingPowerDate"></div>
+      <div class="form-group"><label>峰电读数（度）</label><input type="number" id="readingPowerPeak" step="0.1"></div>
+      <div class="form-group"><label>谷电读数（度）</label><input type="number" id="readingPowerValley" step="0.1"></div>
+    </div>
+    <button class="btn btn-primary" id="savePowerReadingBtn">⚡ 保存电费记录</button>
+    <div class="table-wrap mt-12"><table><thead><tr><th>日期</th><th>峰电(度)</th><th>谷电(度)</th><th>操作</th></tr></thead><tbody id="powerReadingBody"></tbody></table></div>
+  </div>
+  <!-- 燃气 -->
+  <div class="card reading-block">
+    <div class="card-title">🔥 燃气费抄表</div>
+    <div class="form-row">
+      <div class="form-group"><label>抄表日期</label><input type="date" id="readingGasDate"></div>
+      <div class="form-group"><label>燃气表读数（立方）</label><input type="number" id="readingGasVal" step="0.1"></div>
+    </div>
+    <button class="btn btn-primary" id="saveGasReadingBtn">🔥 保存燃气记录</button>
+    <div class="table-wrap mt-12"><table><thead><tr><th>日期</th><th>读数(立方)</th><th>操作</th></tr></thead><tbody id="gasReadingBody"></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============ TAB: 设置 ============ -->
+<section id="tab-settings" class="tab-content">
+  <div class="sub-tabs">
+    <button class="sub-tab-btn active" data-subtab="tenants">👥 租客</button>
+    <button class="sub-tab-btn" data-subtab="prices">💰 价格</button>
+    <button class="sub-tab-btn" data-subtab="data">💾 数据</button>
+  </div>
+  <div id="subtab-tenants" class="sub-tab-content active">
+    <div class="card">
+      <div class="card-title">当前租客</div>
+      <div id="tenantList" class="flex" style="flex-direction:column;gap:8px;"></div>
+      <div class="border-top mt-12"><button class="btn btn-outline btn-sm" id="addTenantBtn">➕ 添加租客</button></div>
+    </div>
+  </div>
+  <div id="subtab-prices" class="sub-tab-content">
+    <div class="card">
+      <div class="card-title">电费 — 阶梯价格</div>
+      <p class="card-subtitle">阶梯依据为峰谷合计年累计用电量</p>
+      <div id="powerTiers"></div>
+      <div class="mt-12 flex"><button class="btn btn-outline btn-sm" id="addPowerTierBtn">➕ 添加档位</button></div>
+    </div>
+    <div class="card"><div class="card-title">水费 — 阶梯价格</div><div id="waterTiers"></div><div class="mt-12 flex"><button class="btn btn-outline btn-sm" id="addWaterTierBtn">➕ 添加档位</button></div></div>
+    <div class="card"><div class="card-title">燃气费 — 阶梯价格</div><div id="gasTiers"></div><div class="mt-12 flex"><button class="btn btn-outline btn-sm" id="addGasTierBtn">➕ 添加档位</button></div></div>
+    <div class="card">
+      <div class="card-title">网费</div>
+      <div class="flex" style="gap:12px;align-items:end;">
+        <div class="form-group"><label>每月费用（元）</label><input type="number" id="internetMonthly" step="0.1" value="150"></div>
+      </div>
+    </div>
+    <div class="card text-center"><button class="btn btn-primary" id="savePricesBtn">💾 保存价格配置</button></div>
+  </div>
+  <div id="subtab-data" class="sub-tab-content">
+    <div class="card">
+      <div class="card-title">数据导入/导出</div>
+      <div class="btn-group" style="justify-content:center;">
+        <button class="btn btn-outline" id="exportDataBtn">📤 导出备份</button>
+        <button class="btn btn-outline" id="importDataBtn">📥 导入数据</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none;">
+        <button class="btn btn-danger" style="margin-left:12px;" id="clearDataBtn">🗑️ 清空数据</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB: 历史 ============ -->
+<section id="tab-history" class="tab-content"><div class="card"><div class="card-title">历史结算记录</div><div id="historyList"></div></div></section>
+</main>
+<div id="toast" class="toast"></div>
+
+<script>
+// ==================== 数据管理 ====================
+const SK = 'rent_house_bill_v2';
+function defData() {
+  return {
+    ver: '2.0',
+    tenants: [{id:genId(),name:'房间1'},{id:genId(),name:'房间2'},{id:genId(),name:'房间3'},{id:genId(),name:'房间4'}],
+    readings: {water:[],power:[],gas:[]},
+    prices: {
+      power:{tiers:[{upTo:2760,peak:0.617,valley:0.307},{upTo:4800,peak:0.677,valley:0.337},{upTo:Infinity,peak:0.917,valley:0.457}]},
+      water:{tiers:[{upTo:220,price:3.45},{upTo:Infinity,price:4.83}]},
+      gas:{tiers:[{upTo:310,price:2.95},{upTo:520,price:3.65},{upTo:Infinity,price:4.55}]},
+      internet:{monthlyFee:150}
+    },
+    settlements:[]
+  };
+}
+let data = null;
+
+function loadData() {
+  try {
+    let raw = localStorage.getItem(SK);
+    if (!raw) raw = localStorage.getItem('rent_house_bill_data'); // 旧版兼容
+    if (raw) {
+      const d = JSON.parse(raw);
+      return migrateData(d);
+    }
+  } catch(e) {}
+  return defData();
+}
+function migrateData(d) {
+  if (!d.ver || d.ver !== '2.0') {
+    // 旧版迁移
+    if (Array.isArray(d.readings)) {
+      const old = d.readings;
+      d.readings = {water:[],power:[],gas:[]};
+      old.forEach(r => {
+        if (r.water!==null && r.water!==undefined) d.readings.water.push({id:r.id+'-w',date:r.date,reading:r.water});
+        if (r.powerPeak!==null && r.powerPeak!==undefined) d.readings.power.push({id:r.id+'-p',date:r.date,peak:r.powerPeak,valley:r.powerValley});
+        if (r.gas!==null && r.gas!==undefined) d.readings.gas.push({id:r.id+'-g',date:r.date,reading:r.gas});
+      });
+    }
+    d.ver = '2.0';
+  }
+  if (!d.readings) d.readings = {water:[],power:[],gas:[]};
+  if (typeof d.readings.water === 'undefined') d.readings = {water:[],power:[],gas:[]};
+  return d;
+}
+function saveData() { localStorage.setItem(SK, JSON.stringify(data)); }
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+// ==================== 工具 ====================
+function fmt(n) { if (n===null||n===undefined) return '-'; return Math.round(n*100)/100; }
+function daysBetween(a,b) { return Math.round((new Date(b)-new Date(a))/(86400000)); }
+function todayStr() { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function nextDayStr(dateStr) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate()+1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+// ==================== 独立费用计算引擎 ====================
+function calcSingleUsage(arr, field, baseline, baselineDate, endDate) {
+  // baseline: 基准读数, baselineDate: 基准日期
+  // 在arr中找到baselineDate之后最近一次有读数的记录
+  const sorted = arr.filter(r => r.date > baselineDate).sort((a,b) => a.date.localeCompare(b.date));
+  let actual = 0, estimated = 0, dailyAvg = 0, latestReading = null, latestDate = null;
+
+  if (sorted.length === 0) {
+    // 无新抄表记录，全部估算
+    const days = daysBetween(baselineDate, endDate);
+    if (days <= 0) return {actual:0, estimated:0, total:0, dailyAvg:0, latestReading:null, latestDate:null};
+    // 用baselineDate之前的历史记录算日均
+    dailyAvg = calcHistDailyAvg(arr, field, baselineDate);
+    estimated = dailyAvg * days;
+    return {actual:0, estimated, total:estimated, dailyAvg, latestReading:null, latestDate:null};
+  }
+
+  // 找到最新一条记录
+  const latest = sorted[sorted.length - 1];
+  // 找到最新两条记录来算日均
+  if (sorted.length >= 2) {
+    const prev = sorted[sorted.length - 2];
+    const pd = daysBetween(prev.date, latest.date);
+    if (pd > 0) {
+      const diff = (latest[field]||0) - (prev[field]||0);
+      dailyAvg = diff / pd;
+    }
+  }
+  // 如果还没有日均，用历史数据
+  if (dailyAvg === 0) {
+    dailyAvg = calcHistDailyAvg(arr, field, latest.date);
+  }
+
+  // 实际部分：最新读数 - 基准
+  if (baseline !== null && baseline !== undefined) {
+    actual = Math.max(0, (latest[field]||0) - baseline);
+  } else {
+    actual = latest[field]||0;
+  }
+  latestReading = latest[field];
+  latestDate = latest.date;
+
+  // 估算部分
+  const endD = new Date(endDate);
+  const latestD = new Date(latest.date);
+  if (latestD < endD) {
+    const estDays = Math.round((endD - latestD) / 86400000);
+    if (estDays > 0) estimated = dailyAvg * estDays;
+  }
+
+  return {actual:Math.max(0,actual), estimated:Math.max(0,estimated), total:Math.max(0,actual+estimated), dailyAvg, latestReading, latestDate};
+}
+
+function calcHistDailyAvg(arr, field, beforeDate) {
+  const sorted = arr.filter(r => r.date <= beforeDate).sort((a,b)=>a.date.localeCompare(b.date));
+  if (sorted.length < 2) return 0;
+  const last = sorted[sorted.length-1], prev = sorted[0];
+  const days = daysBetween(prev.date, last.date);
+  if (days <= 0) return 0;
+  return ((last[field]||0) - (prev[field]||0)) / days;
+}
+
+// ==================== 阶梯计算 ====================
+function calcSimpleTier(usage, tiers, yearBefore) {
+  let remaining = usage, total = 0, breakdown = [], prevUpTo = 0;
+  for (const t of tiers) {
+    const cap = t.upTo === Infinity ? Infinity : t.upTo - prevUpTo;
+    if (cap <= 0) { prevUpTo = t.upTo; continue; }
+    const used = Math.min(Math.max(yearBefore - prevUpTo, 0), cap === Infinity ? yearBefore : cap);
+    const left = cap === Infinity ? Infinity : cap - used;
+    if (left > 0) {
+      const take = Math.min(remaining, left);
+      if (take > 0) {
+        const cost = take * t.price;
+        total += cost;
+        breakdown.push({label: prevUpTo+'-'+(t.upTo===Infinity?'以上':t.upTo), usage:take, price:t.price, cost});
+        remaining -= take;
+      }
+    }
+    prevUpTo = t.upTo;
+    if (remaining <= 0) break;
+  }
+  return {total, breakdown};
+}
+
+function calcPowerTier(peakUsage, valleyUsage, tiers, yearBefore) {
+  const totalU = peakUsage + valleyUsage;
+  let remaining = totalU, peakTotal = 0, valleyTotal = 0, breakdown = [], prevUpTo = 0;
+  for (const t of tiers) {
+    const cap = t.upTo === Infinity ? Infinity : t.upTo - prevUpTo;
+    if (cap <= 0) { prevUpTo = t.upTo; continue; }
+    const used = Math.min(Math.max(yearBefore - prevUpTo, 0), cap === Infinity ? yearBefore : cap);
+    const left = cap === Infinity ? Infinity : cap - used;
+    if (left > 0) {
+      const take = Math.min(remaining, left);
+      if (take > 0 && totalU > 0) {
+        const ratio = take / totalU;
+        const pp = peakUsage * ratio, vp = valleyUsage * ratio;
+        const pc = pp * t.peak, vc = vp * t.valley;
+        peakTotal += pc; valleyTotal += vc;
+        breakdown.push({label:prevUpTo+'-'+(t.upTo===Infinity?'以上':t.upTo), usage:take, peakPart:pp, valleyPart:vp, peakPrice:t.peak, valleyPrice:t.valley, peakCost:pc, valleyCost:vc});
+        remaining -= take;
+      }
+    }
+    prevUpTo = t.upTo;
+    if (remaining <= 0) break;
+  }
+  return {total:peakTotal+valleyTotal, peakTotal, valleyTotal, breakdown};
+}
+
+// ==================== 结算主函数 ====================
+function doSettlement(startDate, endDate) {
+  const days = daysBetween(startDate, endDate);
+  if (days <= 0) { showToast('结束日期必须晚于开始日期','error'); return null; }
+
+  const prices = data.prices;
+  const yrPower = parseFloat(document.getElementById('yearPower').value) || 0;
+  const yrWater = parseFloat(document.getElementById('yearWater').value) || 0;
+  const yrGas = parseFloat(document.getElementById('yearGas').value) || 0;
+
+  // 读取基准
+  let bl = data.lastBaseline;
+  // 如果没有基准，用结算起始日当天的读数
+  // 实际上起始日期就是基准日期的后一天
+
+  // 水费
+  const wBaseline = bl ? (bl.water||0) : 0;
+  const wDate = bl ? bl.date : startDate;
+  const wu = calcSingleUsage(data.readings.water, 'reading', wBaseline, wDate, endDate);
+  const wc = calcSimpleTier(wu.total, prices.water.tiers, yrWater);
+
+  // 电费
+  const pBaselinePeak = bl ? (bl.powerPeak||0) : 0;
+  const pBaselineValley = bl ? (bl.powerValley||0) : 0;
+  const pu = calcSingleUsage(data.readings.power, 'peak', pBaselinePeak, wDate, endDate);
+  const vu = calcSingleUsage(data.readings.power, 'valley', pBaselineValley, wDate, endDate);
+  const pc = calcPowerTier(pu.total, vu.total, prices.power.tiers, yrPower);
+
+  // 燃气
+  const gBaseline = bl ? (bl.gas||0) : 0;
+  const gu = calcSingleUsage(data.readings.gas, 'reading', gBaseline, wDate, endDate);
+  const gc = calcSimpleTier(gu.total, prices.gas.tiers, yrGas);
+
+  // 网费
+  const monthly = prices.internet.monthlyFee || 150;
+  const ic = (monthly / 30) * days;
+
+  const total = wc.total + pc.total + gc.total + ic;
+
+  // 分摊
+  const tenants = data.tenants.filter(t => t.active !== false);
+  const ratios = collectRatios();
+  const sumR = ratios.reduce((s,r) => s+r.ratio, 0);
+  const perP = tenants.map((t,i) => {
+    const r = ratios[i] ? ratios[i].ratio : (sumR>0 ? 0 : 100/tenants.length);
+    return {tenantId:t.id, name:t.name, ratio:r, amount:total*(r/100), adjust:0, finalAmount:total*(r/100)};
+  });
+
+  return {
+    startDate, endDate, days,
+    waterUsage:wu, waterCost:wc,
+    peakUsage:pu, valleyUsage:vu, powerCost:pc,
+    gasUsage:gu, gasCost:gc,
+    internetCost:ic,
+    totalCost:total,
+    perPerson:perP,
+    yearPower:yrPower, yearWater:yrWater, yearGas:yrGas,
+    baselineDate: bl ? bl.date : null,
+    baselineWater: bl ? bl.water : null,
+    baselinePowerPeak: bl ? bl.powerPeak : null,
+    baselinePowerValley: bl ? bl.powerValley : null,
+    baselineGas: bl ? bl.gas : null,
+    createdAt: todayStr()
+  };
+}
+
+// ==================== 分摊比例 ====================
+function collectRatios() {
+  const ratios = [];
+  document.querySelectorAll('.ratio-input').forEach(inp => {
+    ratios.push({tenantId:inp.dataset.tenantId, ratio:parseFloat(inp.value)||0});
+  });
+  return ratios;
+}
+function updateRatioSum() {
+  const r = collectRatios();
+  const sum = r.reduce((s,x)=>s+x.ratio, 0);
+  const b = document.getElementById('ratioSumBadge');
+  b.textContent = '合计: '+fmt(sum)+'%';
+  b.className = 'badge ' + (Math.abs(sum-100)<0.01 ? 'badge-blue' : 'badge-red');
+}
+
+// ==================== Toast ====================
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast '+(type||'info');
+  el.classList.add('show');
+  clearTimeout(el._timer);
+  el._timer = setTimeout(()=>el.classList.remove('show'), 3000);
+}
+
+// ==================== 渲染 ====================
+function renderAll() {
+  renderReadings();
+  renderTenants();
+  renderSplitInputs();
+  renderPriceForms();
+  renderHistory();
+  initSettleDates();
+  loadYearAccum();
+}
+
+// --- 抄表 ---
+function renderReadings() {
+  const btnHtml = (type, id) => `<button class="btn btn-outline btn-xs edit-btn" data-type="${type}" data-id="${id}">修改</button> <button class="btn btn-danger btn-xs del-btn" data-type="${type}" data-id="${id}">删除</button>`;
+  // 水
+  const wb = document.getElementById('waterReadingBody');
+  const ws = [...data.readings.water].sort((a,b)=>b.date.localeCompare(a.date));
+  wb.innerHTML = ws.length===0 ? '<tr class="empty"><td colspan="3">暂无记录</td></tr>'
+    : ws.map(r => `<tr><td>${r.date}</td><td>${r.reading||'-'}</td><td>${btnHtml('water',r.id)}</td></tr>`).join('');
+  // 电
+  const pb = document.getElementById('powerReadingBody');
+  const ps = [...data.readings.power].sort((a,b)=>b.date.localeCompare(a.date));
+  pb.innerHTML = ps.length===0 ? '<tr class="empty"><td colspan="4">暂无记录</td></tr>'
+    : ps.map(r => `<tr><td>${r.date}</td><td>${r.peak||'-'}</td><td>${r.valley||'-'}</td><td>${btnHtml('power',r.id)}</td></tr>`).join('');
+  // 燃气
+  const gb = document.getElementById('gasReadingBody');
+  const gs = [...data.readings.gas].sort((a,b)=>b.date.localeCompare(a.date));
+  gb.innerHTML = gs.length===0 ? '<tr class="empty"><td colspan="3">暂无记录</td></tr>'
+    : gs.map(r => `<tr><td>${r.date}</td><td>${r.reading||'-'}</td><td>${btnHtml('gas',r.id)}</td></tr>`).join('');
+}
+function editReading(type, id) {
+  const rec = data.readings[type].find(r => r.id === id);
+  if (!rec) return;
+  if (type === 'power') {
+    const peak = prompt('修改峰电读数（度）：', rec.peak);
+    if (peak === null) return;
+    const valley = prompt('修改谷电读数（度）：', rec.valley);
+    if (valley === null) return;
+    rec.peak = parseFloat(peak) || 0;
+    rec.valley = parseFloat(valley) || 0;
+    saveData(); renderReadings(); showToast('已修改','success');
+  } else {
+    const v = prompt('修改读数：', rec.reading);
+    if (v === null) return;
+    rec.reading = parseFloat(v) || 0;
+    saveData(); renderReadings(); showToast('已修改','success');
+  }
+}
+function delReading(type, id) {
+  if (!confirm('删除此记录？')) return;
+  data.readings[type] = data.readings[type].filter(r => r.id !== id);
+  saveData(); renderReadings(); showToast('已删除','info');
+}
+
+// --- 租客 ---
+function renderTenants() {
+  const list = document.getElementById('tenantList');
+  if (data.tenants.length===0) { list.innerHTML = '<p class="text-muted">暂无租客</p>'; return; }
+  list.innerHTML = data.tenants.map((t,i) => `<div class="flex" style="justify-content:space-between;width:100%;padding:6px 8px;background:var(--gray-50);border-radius:6px;">
+    <div class="flex" style="gap:8px;"><span class="badge badge-blue">房间${i+1}</span>
+    <input type="text" value="${t.name}" data-id="${t.id}" style="border:1px solid var(--gray-300);border-radius:4px;padding:4px 8px;font-size:14px;width:120px;" onchange="updTenant('${t.id}',this.value)">
+    </div><button class="btn btn-danger btn-xs" onclick="delTenant('${t.id}')">删除</button></div>`).join('');
+}
+function updTenant(id, name) { const t=data.tenants.find(x=>x.id===id); if(t){t.name=name||t.name; saveData();} }
+function delTenant(id) {
+  if (data.tenants.length<=1) { showToast('至少保留一个租客','error'); return; }
+  if (!confirm('确定删除？')) return;
+  data.tenants = data.tenants.filter(t=>t.id!==id); saveData(); renderTenants(); renderSplitInputs(); showToast('已删除','info');
+}
+
+// --- 分摊输入 ---
+function renderSplitInputs() {
+  const c = document.getElementById('splitInputs');
+  const ts = data.tenants.filter(t=>t.active!==false);
+  if (ts.length===0) { c.innerHTML='<p class="text-muted">请先添加租客</p>'; return; }
+  const dft = Math.round(10000/ts.length)/100;
+  c.innerHTML = ts.map(t => `<div class="split-card"><div class="name">${t.name}</div><div class="mb-8"><input type="number" class="ratio-input" data-tenant-id="${t.id}" value="${dft}" min="0" max="100" step="0.1" oninput="updateRatioSum()"><span class="ratio-label">%</span></div></div>`).join('');
+  updateRatioSum();
+}
+
+// --- 价格表单 ---
+function renderPriceForms() {
+  const p = data.prices;
+  // 电
+  document.getElementById('powerTiers').innerHTML = p.power.tiers.map((t,i)=>{const last=i===p.power.tiers.length-1; return `<div class="tier-row"><label>第${['一','二','三','四','五'][i]||(i+1)}档</label><span>0~</span>${last?'<span style="font-size:13px;color:var(--gray-400)">以上</span>':`<input type="number" class="tier-upTo" step="0.1" value="${t.upTo}">`}<span>度</span><span>峰:</span><input type="number" class="tier-peak" step="0.001" value="${t.peak}"><span>元</span><span>谷:</span><input type="number" class="tier-valley" step="0.001" value="${t.valley}"><span>元</span>${last?'':`<button class="btn btn-danger btn-xs" onclick="rmPowerTier(${i})">✕</button>`}</div>`;}).join('');
+  // 水
+  renderSimple('waterTiers', 'water', p.water.tiers, '吨');
+  // 气
+  renderSimple('gasTiers', 'gas', p.gas.tiers, '立方');
+  document.getElementById('internetMonthly').value = p.internet.monthlyFee||150;
+}
+function renderSimple(id, type, tiers, unit) {
+  document.getElementById(id).innerHTML = tiers.map((t,i)=>{const last=i===tiers.length-1; return `<div class="tier-row"><label>第${['一','二','三','四','五'][i]||(i+1)}档</label><span>0~</span>${last?'<span style="font-size:13px;color:var(--gray-400)">以上</span>':`<input type="number" class="tier-upTo-${type}" step="0.1" value="${t.upTo}">`}<span>${unit}</span><span>单价:</span><input type="number" class="tier-price-${type}" step="0.001" value="${t.price}"><span>元/${unit}</span>${last?'':`<button class="btn btn-danger btn-xs" onclick="rmSimpleTier('${type}',${i})">✕</button>`}</div>`;}).join('');
+}
+function rmPowerTier(i) { if (data.prices.power.tiers.length<=1) return showToast('至少保留一档','error'); data.prices.power.tiers.splice(i,1); saveData(); renderPriceForms(); showToast('已删除','info'); }
+function rmSimpleTier(type,i) { if (data.prices[type].tiers.length<=1) return showToast('至少保留一档','error'); data.prices[type].tiers.splice(i,1); saveData(); renderPriceForms(); showToast('已删除','info'); }
+
+// --- 历史 ---
+function renderHistory() {
+  const c = document.getElementById('historyList');
+  const sorted = [...data.settlements].sort((a,b)=>b.endDate.localeCompare(a.endDate));
+  if (sorted.length===0) { c.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>暂无结算记录</p></div>'; return; }
+  c.innerHTML = sorted.map(s => `<div class="card" style="cursor:pointer;" onclick="this.querySelector('.detail-content').classList.toggle('open')">
+    <div class="flex" style="justify-content:space-between;align-items:center;">
+      <div><span class="badge badge-blue">${s.startDate}~${s.endDate}</span><span class="badge badge-green" style="margin-left:6px">${s.days}天</span></div>
+      <div style="text-align:right;"><div style="font-size:18px;font-weight:600;color:var(--primary)">¥${fmt(s.totalCost)}</div><div class="text-muted" style="font-size:12px">${s.createdAt}</div></div>
+    </div>
+    <div class="mt-8 flex" style="gap:4px">${s.perPerson.map(p => `<span class="badge badge-amber">${p.name}: ¥${fmt(p.finalAmount||p.amount)}${p.adjust&&p.adjust!==0?'('+(p.adjust>0?'+'+p.adjust:p.adjust)+')':''}</span>`).join('')}</div>
+    <div class="detail-content" style="margin-top:12px">
+      <div class="detail-row"><span>水费</span><span>${fmt(s.items.water.usage)}吨 → ¥${fmt(s.items.water.cost)}</span></div>
+      <div class="detail-row"><span>电费</span><span>峰${fmt(s.items.power.peakUsage||0)}+谷${fmt(s.items.power.valleyUsage||0)}=¥${fmt(s.items.power.cost)}</span></div>
+      <div class="detail-row"><span>燃气费</span><span>${fmt(s.items.gas.usage)}立方 → ¥${fmt(s.items.gas.cost)}</span></div>
+      <div class="detail-row"><span>网费</span><span>¥${fmt(s.items.internet.cost)}</span></div>
+      <div class="detail-row" style="font-weight:500;"><span>基准</span><span>水${fmt(s.baselineWater)} 峰${fmt(s.baselinePowerPeak)} 谷${fmt(s.baselinePowerValley)} 气${fmt(s.baselineGas)}</span></div>
+      <div class="border-top mt-8 text-center">
+        <button class="btn btn-outline btn-xs" onclick="event.stopPropagation();restoreBaseline('${s.id}')" style="margin-right:6px;">↩️ 恢复此基准</button>
+        <button class="btn btn-danger btn-xs" onclick="event.stopPropagation();delSettle('${s.id}')">删除</button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+function delSettle(id) { if(!confirm('确定删除？')) return; data.settlements=data.settlements.filter(s=>s.id!==id); saveData(); renderHistory(); showToast('已删除','info'); }
+function restoreBaseline(id) {
+  const s = data.settlements.find(x => x.id === id);
+  if (!s) return;
+  var d = new Date(s.startDate);
+  d.setDate(d.getDate() - 1);
+  var restoredDate = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if (!confirm('将基准恢复为 ' + restoredDate + ' 时的读数（水'+(s.baselineWater||0)+' 峰'+(s.baselinePowerPeak||0)+' 谷'+(s.baselinePowerValley||0)+' 气'+(s.baselineGas||0)+'），确定？')) return;
+  data.lastBaseline = {
+    date: restoredDate,
+    water: s.baselineWater || 0,
+    powerPeak: s.baselinePowerPeak || 0,
+    powerValley: s.baselinePowerValley || 0,
+    gas: s.baselineGas || 0
+  };
+  saveData();
+  initSettleDates();
+  showToast('✅ 基准已恢复为 ' + restoredDate + ' 的状态','success');
+}
+
+// --- 初始化 ---
+function initSettleDates() {
+  const start = document.getElementById('settleStart');
+  const end = document.getElementById('settleEnd');
+  const info = document.getElementById('baselineInfo');
+  const initCard = document.getElementById('initBaselineCard');
+
+  if (data.lastBaseline) {
+    const bl = data.lastBaseline;
+    start.value = nextDayStr(bl.date);
+    info.style.display = 'block';
+    initCard.style.display = 'none';
+    info.innerHTML = `<strong>上次结算基准：</strong>${bl.date} &nbsp;|&nbsp;
+      <span class="item">💧 水表 ${bl.water}吨</span>
+      <span class="item">⚡ 峰电 ${bl.powerPeak}度</span>
+      <span class="item">⚡ 谷电 ${bl.powerValley}度</span>
+      <span class="item">🔥 燃气 ${bl.gas}立方</span>
+      <span class="item" style="color:var(--gray-400)">本次自 ${start.value} 起算</span>
+      <button class="btn btn-outline btn-xs" onclick="editBaseline()" style="margin-left:8px;">✏️ 修改</button>`;
+  } else {
+    start.value = '';
+    info.style.display = 'none';
+    initCard.style.display = 'block';
+    // 默认基准日期为今天往前推1个月
+    const d = new Date(); d.setMonth(d.getMonth() - 1);
+    document.getElementById('initBaselineDate').value =
+      d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  if (!end.value) end.value = todayStr();
+}
+function setInitialBaseline() {
+  const date = document.getElementById('initBaselineDate').value;
+  if (!date) { showToast('请选择基准日期','error'); return; }
+  const w = parseFloat(document.getElementById('initBaselineWater').value);
+  const pp = parseFloat(document.getElementById('initBaselinePowerPeak').value);
+  const pv = parseFloat(document.getElementById('initBaselinePowerValley').value);
+  const g = parseFloat(document.getElementById('initBaselineGas').value);
+  if (isNaN(w) && isNaN(pp) && isNaN(pv) && isNaN(g)) { showToast('请至少输入一个读数','error'); return; }
+  data.lastBaseline = {
+    date: date,
+    water: isNaN(w) ? 0 : w,
+    powerPeak: isNaN(pp) ? 0 : pp,
+    powerValley: isNaN(pv) ? 0 : pv,
+    gas: isNaN(g) ? 0 : g
+  };
+  saveData();
+  initSettleDates();
+  showToast('✅ 基准已保存','success');
+}
+function editBaseline() {
+  const bl = data.lastBaseline;
+  if (!bl) return;
+  document.getElementById('initBaselineDate').value = bl.date;
+  document.getElementById('initBaselineWater').value = bl.water || 0;
+  document.getElementById('initBaselinePowerPeak').value = bl.powerPeak || 0;
+  document.getElementById('initBaselinePowerValley').value = bl.powerValley || 0;
+  document.getElementById('initBaselineGas').value = bl.gas || 0;
+  document.getElementById('baselineInfo').style.display = 'none';
+  document.getElementById('initBaselineCard').style.display = 'block';
+  document.getElementById('setInitBaselineBtn').textContent = '✅ 保存基准修改';
+}
+function loadYearAccum() {
+  const sorted = [...data.settlements].sort((a,b)=>b.endDate.localeCompare(a.endDate));
+  if (sorted.length>0) {
+    const last = sorted[0];
+    document.getElementById('yearPower').value = last.yearPower||0;
+    document.getElementById('yearWater').value = last.yearWater||0;
+    document.getElementById('yearGas').value = last.yearGas||0;
+  }
+}
+
+// ==================== 结算计算 & 展示 ====================
+function calculate() {
+  const sd = document.getElementById('settleStart').value;
+  const ed = document.getElementById('settleEnd').value;
+  if (!sd||!ed) { showToast('请选择起止日期','error'); return; }
+  const r = doSettlement(sd, ed);
+  if (!r) return;
+  showResult(r);
+}
+
+function showResult(r) {
+  document.getElementById('settleResult').style.display = 'block';
+
+  document.getElementById('resultSummary').innerHTML = `
+    <div class="result-item blue"><div class="label">结算天数</div><div class="value">${r.days}</div><div class="sub">${r.startDate}~${r.endDate}</div></div>
+    <div class="result-item green"><div class="label">总费用</div><div class="value">¥${fmt(r.totalCost)}</div><div class="sub">${r.perPerson.length}人分摊</div></div>
+    <div class="result-item gray"><div class="label">水费</div><div class="value">¥${fmt(r.waterCost.total)}</div><div class="sub">${fmt(r.waterUsage.total)}吨</div></div>
+    <div class="result-item gray"><div class="label">电费</div><div class="value">¥${fmt(r.powerCost.total)}</div><div class="sub">峰${fmt(r.peakUsage.total)}+谷${fmt(r.valleyUsage.total)}${r.peakUsage.total===0&&r.valleyUsage.total===0?' <span style="color:var(--danger)">⚠️ 无数据</span>':''}</div></div>
+    <div class="result-item gray"><div class="label">燃气费</div><div class="value">¥${fmt(r.gasCost.total)}</div><div class="sub">${fmt(r.gasUsage.total)}立方</div></div>
+    <div class="result-item gray"><div class="label">网费</div><div class="value">¥${fmt(r.internetCost)}</div><div class="sub">¥${fmt(data.prices.internet.monthlyFee||150)}/月÷30×${r.days}天</div></div>`;
+
+  const detailBody = document.getElementById('resultDetailBody');
+  detailBody.innerHTML = buildDetail(r);
+  document.getElementById('resultDetailToggle').onclick = () => detailBody.classList.toggle('open');
+
+  // 分摊展示（不含调整输入框）
+  const sc = document.getElementById('resultSplit');
+  const dateLabel = r.endDate;
+  sc.innerHTML = r.perPerson.map((p,i) => `<div class="split-card">
+    <div class="name">${p.name}</div>
+    <div class="final-amount" id="finalAmt_${i}" style="font-size:12px;color:var(--gray-500);margin-top:4px;">截止到${dateLabel}费用</div>
+    <div style="font-size:20px;font-weight:600;color:var(--primary);" id="finalVal_${i}">¥${fmt(p.amount)}</div>
+  </div>`).join('');
+
+  // 调整面板内容（含参考分摊金额）
+  const ap = document.getElementById('adjustPanel');
+  ap.innerHTML = '<div style="font-weight:500;margin-bottom:8px;">输入调整金额（正数=加收，负数=减收）</div>' +
+    r.perPerson.map((p,i) => `<div class="flex" style="justify-content:space-between;margin-bottom:4px;">
+      <span>${p.name} <span style="color:var(--gray-400);font-size:12px;">(分摊¥${fmt(p.amount)})</span></span>
+      <div><input type="number" class="adjust-input" data-idx="${i}" value="0" step="0.01" oninput="updateFinalAmount(${i},this)" style="width:90px;"> <span style="font-size:12px;color:var(--gray-400)">元</span></div>
+    </div>`).join('');
+
+  window._lr = r;
+}
+
+function updateFinalAmount(idx, el) {
+  const adjust = parseFloat(el.value) || 0;
+  const r = window._lr;
+  if (!r) return;
+  const base = r.perPerson[idx].amount;
+  const final = base + adjust;
+  const elVal = document.getElementById('finalVal_'+idx);
+  if (elVal) elVal.textContent = '¥'+fmt(final);
+}
+
+function buildDetail(r) {
+  let h = '<div style="font-weight:500;margin-bottom:8px;font-size:14px;">💧 水费</div>';
+  h += `<div class="detail-row"><span>基准</span><span>${r.baselineDate||r.startDate} 读数: ${r.baselineWater||0}吨</span></div>`;
+  h += `<div class="detail-row"><span>用量</span><span>实际 ${fmt(r.waterUsage.actual)}+估算 ${fmt(r.waterUsage.estimated)}=${fmt(r.waterUsage.total)}吨</span></div>`;
+  if (r.waterUsage.dailyAvg>0) h += `<div class="detail-row"><span>日均</span><span>${fmt(r.waterUsage.dailyAvg)}吨/天</span></div>`;
+  r.waterCost.breakdown.forEach(b => { h += `<div class="detail-row" style="padding-left:16px"><span>${b.label}</span><span>${fmt(b.usage)}吨×${fmt(b.price)}=¥${fmt(b.cost)}</span></div>`; });
+  h += `<div class="detail-row" style="font-weight:500"><span>小计</span><span>¥${fmt(r.waterCost.total)}</span></div>`;
+
+  h += '<div style="font-weight:500;margin:12px 0 8px;font-size:14px;">⚡ 电费</div>';
+  h += `<div class="detail-row"><span>基准</span><span>${r.baselineDate||r.startDate} 峰${r.baselinePowerPeak||0} / 谷${r.baselinePowerValley||0}度</span></div>`;
+  h += `<div class="detail-row"><span>峰电</span><span>实际${fmt(r.peakUsage.actual)}+估算${fmt(r.peakUsage.estimated)}=${fmt(r.peakUsage.total)}度${r.peakUsage.actual===0&&r.peakUsage.estimated===0?' <span style="color:var(--danger)">(无峰电数据)</span>':''}</span></div>`;
+  h += `<div class="detail-row"><span>谷电</span><span>实际${fmt(r.valleyUsage.actual)}+估算${fmt(r.valleyUsage.estimated)}=${fmt(r.valleyUsage.total)}度${r.valleyUsage.actual===0&&r.valleyUsage.estimated===0?' <span style="color:var(--danger)">(无谷电数据)</span>':''}</span></div>`;
+  if (r.peakUsage.dailyAvg>0) h += `<div class="detail-row"><span>峰电日均</span><span>${fmt(r.peakUsage.dailyAvg)}度/天</span></div>`;
+  if (r.valleyUsage.dailyAvg>0) h += `<div class="detail-row"><span>谷电日均</span><span>${fmt(r.valleyUsage.dailyAvg)}度/天</span></div>`;
+  h += `<div class="detail-row"><span>阶梯明细</span></div>`;
+  r.powerCost.breakdown.forEach(b => { h += `<div class="detail-row" style="padding-left:16px"><span>${b.label}</span><span>峰${fmt(b.peakPart)}×${fmt(b.peakPrice)}+谷${fmt(b.valleyPart)}×${fmt(b.valleyPrice)}=¥${fmt(b.peakCost+b.valleyCost)}</span></div>`; });
+  h += `<div class="detail-row" style="font-weight:500"><span>小计</span><span>峰¥${fmt(r.powerCost.peakTotal)}+谷¥${fmt(r.powerCost.valleyTotal)}=¥${fmt(r.powerCost.total)}</span></div>`;
+
+  h += '<div style="font-weight:500;margin:12px 0 8px;font-size:14px;">🔥 燃气费</div>';
+  h += `<div class="detail-row"><span>基准</span><span>${r.baselineDate||r.startDate} 读数: ${r.baselineGas||0}立方</span></div>`;
+  h += `<div class="detail-row"><span>用量</span><span>实际${fmt(r.gasUsage.actual)}+估算${fmt(r.gasUsage.estimated)}=${fmt(r.gasUsage.total)}立方</span></div>`;
+  if (r.gasUsage.dailyAvg>0) h += `<div class="detail-row"><span>日均</span><span>${fmt(r.gasUsage.dailyAvg)}立方/天</span></div>`;
+  r.gasCost.breakdown.forEach(b => { h += `<div class="detail-row" style="padding-left:16px"><span>${b.label}</span><span>${fmt(b.usage)}立方×${fmt(b.price)}=¥${fmt(b.cost)}</span></div>`; });
+  h += `<div class="detail-row" style="font-weight:500"><span>小计</span><span>¥${fmt(r.gasCost.total)}</span></div>`;
+
+  h += '<div style="font-weight:500;margin:12px 0 8px;font-size:14px;">🌐 网费</div>';
+  h += `<div class="detail-row"><span>¥${fmt(data.prices.internet.monthlyFee||150)}/月÷30×${r.days}天</span><span>¥${fmt(r.internetCost)}</span></div>`;
+
+  h += `<div class="detail-row" style="font-weight:600;font-size:15px;margin-top:8px;border-top:2px solid var(--gray-300);padding-top:8px"><span>总费用</span><span>¥${fmt(r.totalCost)}</span></div>`;
+  h += `<div class="detail-row" style="font-weight:500"><span>每人平均（未调整）</span><span>¥${fmt(r.totalCost/r.perPerson.length)}/人</span></div>`;
+  return h;
+}
+function toggleAdjust() {
+  var p = document.getElementById('adjustPanel');
+  var t = document.getElementById('adjustToggle');
+  if (p.style.display === 'none') {
+    p.style.display = 'block';
+    t.textContent = '📌 收起调整';
+  } else {
+    p.style.display = 'none';
+    t.textContent = '📝 调整实收金额';
+  }
+}
+// ==================== 确认存档 ====================
+function confirmSettle() {
+  if (!window._lr) { showToast('请先计算','error'); return; }
+  const r = window._lr;
+
+  const dup = data.settlements.find(s => s.startDate===r.startDate && s.endDate===r.endDate);
+  if (dup && !confirm('该日期范围已有记录，覆盖？')) return;
+  if (dup) data.settlements = data.settlements.filter(s => !(s.startDate===r.startDate && s.endDate===r.endDate));
+
+  // 收集加减调整
+  const adjusts = [];
+  document.querySelectorAll('.adjust-input').forEach(inp => {
+    adjusts.push(parseFloat(inp.value)||0);
+  });
+
+  const perP = r.perPerson.map((p,i) => ({
+    tenantId: p.tenantId, name: p.name, ratio: p.ratio, amount: p.amount,
+    adjust: adjusts[i]||0,
+    finalAmount: p.amount + (adjusts[i]||0)
+  }));
+
+  // 计算新基准读数
+  const newBaseline = {
+    date: r.endDate,
+    water: (r.baselineWater||0) + r.waterUsage.total,
+    powerPeak: (r.baselinePowerPeak||0) + r.peakUsage.total,
+    powerValley: (r.baselinePowerValley||0) + r.valleyUsage.total,
+    gas: (r.baselineGas||0) + r.gasUsage.total
+  };
+
+  const record = {
+    id: genId(),
+    startDate: r.startDate, endDate: r.endDate, days: r.days,
+    createdAt: r.createdAt,
+    baselineWater: r.baselineWater, baselinePowerPeak: r.baselinePowerPeak,
+    baselinePowerValley: r.baselinePowerValley, baselineGas: r.baselineGas,
+    items: {
+      water: {usage:r.waterUsage.total, actual:r.waterUsage.actual, estimated:r.waterUsage.estimated, dailyAvg:r.waterUsage.dailyAvg, cost:r.waterCost.total, breakdown:r.waterCost.breakdown},
+      power: {peakUsage:r.peakUsage.total, valleyUsage:r.valleyUsage.total, peakActual:r.peakUsage.actual, peakEstimated:r.peakUsage.estimated, valleyActual:r.valleyUsage.actual, valleyEstimated:r.valleyUsage.estimated, peakDailyAvg:r.peakUsage.dailyAvg, valleyDailyAvg:r.valleyUsage.dailyAvg, cost:r.powerCost.total, peakCost:r.powerCost.peakTotal, valleyCost:r.powerCost.valleyTotal, breakdown:r.powerCost.breakdown},
+      gas: {usage:r.gasUsage.total, actual:r.gasUsage.actual, estimated:r.gasUsage.estimated, dailyAvg:r.gasUsage.dailyAvg, cost:r.gasCost.total, breakdown:r.gasCost.breakdown},
+      internet:{cost:r.internetCost}
+    },
+    totalCost: r.totalCost,
+    yearPower: r.yearPower, yearWater: r.yearWater, yearGas: r.yearGas,
+    perPerson: perP
+  };
+
+  data.settlements.push(record);
+  data.lastBaseline = newBaseline;
+  saveData();
+  renderAll();
+  showToast('✅ 结算已保存，新基准已更新','success');
+  document.getElementById('settleResult').style.display = 'none';
+  window._lr = null;
+}
+function copyResultText() {
+  var r = window._lr;
+  if (!r) { showToast('请先计算','error'); return; }
+  // 读取调整后的实收金额
+  var finals = [], totalAdj = 0;
+  r.perPerson.forEach(function(p, i) {
+    var el = document.getElementById('finalVal_' + i);
+    var val = el ? parseFloat(el.textContent.replace('¥','')) : p.amount;
+    finals.push({name: p.name, amount: val});
+    totalAdj += val;
+  });
+  var txt = '=== 出租房费用分摊 ===\n';
+  txt += '结算期间：' + r.startDate + ' ~ ' + r.endDate + '（共' + r.days + '天）\n\n';
+  txt += '费用明细：\n';
+  txt += '  水费：¥' + fmt(r.waterCost.total) + '\n';
+  txt += '  电费：¥' + fmt(r.powerCost.total) + '（峰' + fmt(r.peakUsage.total) + '+谷' + fmt(r.valleyUsage.total) + '）\n';
+  txt += '  燃气费：¥' + fmt(r.gasCost.total) + '\n';
+  txt += '  网费：¥' + fmt(r.internetCost) + '\n';
+  txt += '  ─────────────\n';
+  txt += '  合计：¥' + fmt(r.totalCost) + '\n\n';
+  txt += '每人费用（截止到' + r.endDate + '）：\n';
+  finals.forEach(function(f) { txt += '  ' + f.name + '：¥' + fmt(f.amount) + '\n'; });
+  txt += '  ─────────────\n';
+  txt += '  合计：¥' + fmt(totalAdj) + '\n';
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast('✅ 已复制到剪贴板','success'); }
+  catch(e) { showToast('复制失败，请手动复制','error'); }
+  document.body.removeChild(ta);
+}
+
+// ==================== 添加阶梯 ====================
+document.getElementById('addPowerTierBtn').addEventListener('click',()=>{const t=data.prices.power.tiers;const lu=t[t.length-1].upTo;if(lu===Infinity)return showToast('最后一档已无限','error');t.splice(t.length-1,0,{upTo:lu+2000,peak:0.6,valley:0.3});saveData();renderPriceForms();showToast('已添加','info');});
+document.getElementById('addWaterTierBtn').addEventListener('click',()=>{const t=data.prices.water.tiers;const lu=t[t.length-1].upTo;if(lu===Infinity)return showToast('最后一档已无限','error');t.splice(t.length-1,0,{upTo:lu+100,price:4.0});saveData();renderPriceForms();showToast('已添加','info');});
+document.getElementById('addGasTierBtn').addEventListener('click',()=>{const t=data.prices.gas.tiers;const lu=t[t.length-1].upTo;if(lu===Infinity)return showToast('最后一档已无限','error');t.splice(t.length-1,0,{upTo:lu+200,price:3.0});saveData();renderPriceForms();showToast('已添加','info');});
+
+// ==================== 事件绑定 ====================
+// Tab切换
+document.getElementById('tabNav').addEventListener('click',e=>{const b=e.target.closest('.tab-btn');if(!b)return;document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+b.dataset.tab).classList.add('active');});
+// 设置子Tab
+document.querySelector('#tab-settings .sub-tabs').addEventListener('click',e=>{const b=e.target.closest('.sub-tab-btn');if(!b)return;document.querySelectorAll('.sub-tab-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.sub-tab-content').forEach(x=>x.classList.remove('active'));document.getElementById('subtab-'+b.dataset.subtab).classList.add('active');});
+
+// 保存水费
+document.getElementById('saveWaterReadingBtn').addEventListener('click',()=>{
+  const d=document.getElementById('readingWaterDate').value;if(!d)return showToast('请选日期','error');
+  const v=parseFloat(document.getElementById('readingWaterVal').value);if(isNaN(v))return showToast('请输入有效读数','error');
+  data.readings.water.push({id:genId(),date:d,reading:v});saveData();renderReadings();showToast('水费记录已保存','success');
+  document.getElementById('readingWaterDate').value='';document.getElementById('readingWaterVal').value='';
+});
+// 保存电费
+document.getElementById('savePowerReadingBtn').addEventListener('click',()=>{
+  const d=document.getElementById('readingPowerDate').value;if(!d)return showToast('请选日期','error');
+  const pk=parseFloat(document.getElementById('readingPowerPeak').value);const vl=parseFloat(document.getElementById('readingPowerValley').value);
+  if(isNaN(pk)&&isNaN(vl))return showToast('请输入有效读数','error');
+  data.readings.power.push({id:genId(),date:d,peak:isNaN(pk)?0:pk,valley:isNaN(vl)?0:vl});saveData();renderReadings();showToast('电费记录已保存','success');
+  document.getElementById('readingPowerDate').value='';document.getElementById('readingPowerPeak').value='';document.getElementById('readingPowerValley').value='';
+});
+// 保存燃气
+document.getElementById('saveGasReadingBtn').addEventListener('click',()=>{
+  const d=document.getElementById('readingGasDate').value;if(!d)return showToast('请选日期','error');
+  const v=parseFloat(document.getElementById('readingGasVal').value);if(isNaN(v))return showToast('请输入有效读数','error');
+  data.readings.gas.push({id:genId(),date:d,reading:v});saveData();renderReadings();showToast('燃气记录已保存','success');
+  document.getElementById('readingGasDate').value='';document.getElementById('readingGasVal').value='';
+});
+
+// 添加租客
+document.getElementById('addTenantBtn').addEventListener('click',()=>{const n=prompt('新租客名字：');if(!n)return;data.tenants.push({id:genId(),name:n,active:true});saveData();renderTenants();renderSplitInputs();showToast('已添加','success');});
+// 重置比例
+document.getElementById('resetRatioBtn').addEventListener('click',()=>{const inps=document.querySelectorAll('.ratio-input');const n=inps.length;const v=Math.round(10000/n)/100;inps.forEach(x=>x.value=v);updateRatioSum();showToast('已重置为平均','info');});
+// 设定初始基准
+document.getElementById('setInitBaselineBtn').addEventListener('click',setInitialBaseline);
+// 计算
+document.getElementById('calcBtn').addEventListener('click',calculate);
+// 确认存档
+document.getElementById('confirmSettleBtn').addEventListener('click',confirmSettle);
+document.getElementById('copyTextBtn').addEventListener('click',copyResultText);
+
+// 保存价格
+document.getElementById('savePricesBtn').addEventListener('click',()=>{
+  // 电费
+  const pwr=[];document.querySelectorAll('#powerTiers .tier-row').forEach(row=>{const up=row.querySelector('.tier-upTo');const pk=row.querySelector('.tier-peak');const vl=row.querySelector('.tier-valley');if(pk)pwr.push({upTo:up?parseFloat(up.value)||0:Infinity,peak:parseFloat(pk.value)||0,valley:parseFloat(vl.value)||0});});
+  if(pwr.length>0&&pwr[pwr.length-1].upTo!==Infinity)pwr[pwr.length-1].upTo=Infinity;
+  data.prices.power.tiers=pwr;
+  // 水
+  const wtr=[];document.querySelectorAll('#waterTiers .tier-row').forEach(row=>{const up=row.querySelector('.tier-upTo-water');const pr=row.querySelector('.tier-price-water');if(pr)wtr.push({upTo:up?parseFloat(up.value)||0:Infinity,price:parseFloat(pr.value)||0});});
+  if(wtr.length>0&&wtr[wtr.length-1].upTo!==Infinity)wtr[wtr.length-1].upTo=Infinity;
+  data.prices.water.tiers=wtr;
+  // 气
+  const gs=[];document.querySelectorAll('#gasTiers .tier-row').forEach(row=>{const up=row.querySelector('.tier-upTo-gas');const pr=row.querySelector('.tier-price-gas');if(pr)gs.push({upTo:up?parseFloat(up.value)||0:Infinity,price:parseFloat(pr.value)||0});});
+  if(gs.length>0&&gs[gs.length-1].upTo!==Infinity)gs[gs.length-1].upTo=Infinity;
+  data.prices.gas.tiers=gs;
+  data.prices.internet.monthlyFee=parseFloat(document.getElementById('internetMonthly').value)||150;
+  saveData();showToast('价格已保存 ✅','success');
+});
+
+// 数据导出
+document.getElementById('exportDataBtn').addEventListener('click',()=>{const json=JSON.stringify(data,null,2);const blob=new Blob([json],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='出租房分摊备份_'+todayStr()+'.json';a.click();URL.revokeObjectURL(url);showToast('已导出','success');});
+document.getElementById('importDataBtn').addEventListener('click',()=>{document.getElementById('importFileInput').click();});
+document.getElementById('importFileInput').addEventListener('change',function(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=function(ev){try{const d=JSON.parse(ev.target.result);if(!d.tenants)return showToast('无效文件','error');data=migrateData(d);saveData();renderAll();showToast('已导入 ✅','success');}catch(err){showToast('解析失败','error')}};r.readAsText(f);this.value='';});
+document.getElementById('clearDataBtn').addEventListener('click',()=>{if(confirm('确定清空？不可恢复！')){data=defData();saveData();renderAll();showToast('已清空','info')}});
+
+// ==================== 启动 ====================
+data = loadData();
+saveData();
+renderAll();
+
+// 全局事件代理：处理抄表页所有按钮点击
+document.addEventListener('click', function(e) {
+  var btn = e.target;
+  while (btn && btn.tagName !== 'BUTTON') { btn = btn.parentElement; }
+  if (!btn) return;
+  var type = btn.getAttribute('data-type');
+  var id = btn.getAttribute('data-id');
+  if (!type || !id) return;
+  if (btn.className.indexOf('del-btn') >= 0) {
+    if (!confirm('删除此记录？')) return;
+    data.readings[type] = data.readings[type].filter(function(r) { return r.id !== id; });
+    saveData(); renderReadings(); showToast('已删除','info');
+  } else if (btn.className.indexOf('edit-btn') >= 0) {
+    editReading(type, id);
+  }
+});
+</script>
+</body>
+</html>
